@@ -16,11 +16,11 @@
   - **HTTPS:** Port mặc định `443` (có mã hóa TLS).
 
 ### Đặc tính cốt lõi (Góc nhìn Pentest)
-- **Plaintext (Văn bản rõ):** Dữ liệu truyền đi ở dạng chữ thường, không mã hóa -> dễ bị nghe lén (**Sniffing / MITM**), lộ thông tin nhạy cảm hoặc mật khẩu.
-- **Stateless (Phi trạng thái):** Server không tự nhớ các request trước đó; mỗi request là độc lập -> ứng dụng web phải dùng thêm **Cookie / Session / Token** để duy trì trạng thái đăng nhập (đây là nguồn gốc nhiều lỗi như Session Hijacking, CSRF, Broken Authentication).
+- **Plaintext (Văn bản rõ):** Dữ liệu truyền đi ở dạng chữ thường, không mã hóa $\rightarrow$ dễ bị nghe lén (**Sniffing / MITM**), lộ thông tin nhạy cảm hoặc mật khẩu.
+- **Stateless (Phi trạng thái):** Server không tự nhớ các request trước đó; mỗi request là độc lập $\rightarrow$ ứng dụng web phải dùng thêm **Cookie / Session / Token** để duy trì trạng thái đăng nhập (đây là nguồn gốc nhiều lỗi như Session Hijacking, CSRF, Broken Authentication).
 
 > [!IMPORTANT]
-> ### Câu hỏi tự kiểm tra
+> ### Câu hỏi tự kiểm tra (Phần 1)
 >
 > **1. HTTP là gì và nằm ở tầng nào trong mô hình mạng?**
 > <details>
@@ -52,27 +52,21 @@
 > Nghĩa là mỗi cặp <b>Request – Response</b> hoàn toàn độc lập với nhau; server không tự động ghi nhớ các request trước đó của cùng một người dùng. Để duy trì trạng thái (như đăng nhập hay giỏ hàng), web phải dùng thêm cơ chế bổ sung như <b>Cookie / Session / Token</b>.
 > </details>
 
-
-
-
-
-
+---
 
 ## 2. Cấu trúc HTTP Request & Response
 
 Mọi gói tin HTTP đều tuân theo cùng một khung gồm 4 phần theo đúng thứ tự: **Dòng đầu → Headers → Dòng trống → Body**.
 
----
-
 ### A. HTTP Request (Gói tin Client gửi lên Server)
 
-**Ví dụ đầy đủ (Đăng nhập Facebook):**
+**Ví dụ đầy đủ (Đăng nhập):**
 ```http
 POST /login HTTP/1.1
-Host: (https://www.facebook.com)
+Host: www.facebook.com
 User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0
 Content-Type: application/x-www-form-urlencoded
-Content-Length: 42
+Content-Length: 40
 Cookie: datr=xyz999; locale=vi_VN
 
 email=thanh@gmail.com&pass=MatKhauCuaToi
@@ -84,7 +78,7 @@ email=thanh@gmail.com&pass=MatKhauCuaToi
    - `Path`: Đường dẫn tài nguyên trên server (vd: `/login`, `/api/users`).
    - `HTTP Version`: Phiên bản giao thức (`HTTP/1.1`, `HTTP/2`).
 2. **Headers (Thông tin bổ sung — dạng `Key: Value`):**
-   - `Host`: Domain của server đích (bắt buộc trong HTTP/1.1).
+   - `Host`: Tên miền của server đích (bắt buộc trong HTTP/1.1, chỉ ghi tên miền, không kèm `https://`).
    - `User-Agent`: Cho biết Client là trình duyệt hoặc công cụ gì.
    - `Content-Type`: Định dạng dữ liệu nằm trong phần Body (vd: `application/x-www-form-urlencoded`, `application/json`).
    - `Content-Length`: Kích thước của phần Body (tính bằng byte).
@@ -92,11 +86,9 @@ email=thanh@gmail.com&pass=MatKhauCuaToi
 3. **Dòng trống (`\r\n`):** Vạch ngăn cách bắt buộc báo hiệu *hết Headers, bắt đầu tới Body*.
 4. **Body (Dữ liệu chính gửi lên):** Nội dung gửi cho server (form data, JSON...). Request `GET` thường **không có Body** vì tham số đã nằm trên URL.
 
----
-
 ### B. HTTP Response (Gói tin Server trả về cho Client)
 
-**Ví dụ đầy đủ (Facebook phản hồi):**
+**Ví dụ đầy đủ (Server phản hồi):**
 ```http
 HTTP/1.1 200 OK
 Date: Sun, 27 Dec 2026 03:41:00 GMT
@@ -121,7 +113,57 @@ Set-Cookie: c_user=1000123456; HttpOnly; Secure
 3. **Dòng trống (`\r\n`):** Ngăn cách bắt buộc giữa Headers và Body.
 4. **Body (Nội dung trả về):** HTML, JSON, ảnh hoặc file tải về.
 
+> [!IMPORTANT]
+> ### Câu hỏi tự kiểm tra (Phần 2)
+>
+> **1. Một HTTP Request và HTTP Response gồm những thành phần cơ bản nào theo đúng thứ tự?**
+> <details>
+> <summary>Xem đáp án</summary>
+> Cả hai đều gồm 4 phần theo thứ tự: <b>Dòng đầu → Headers → Dòng trống (<code>\r\n</code>) → Body</b>. Khác nhau ở dòng đầu: Request là <i>Request Line</i> (Method, Path, HTTP Version), còn Response là <i>Status Line</i> (HTTP Version, Status Code, Reason Phrase).
+> </details>
+>
+> **2. Dòng trống giữa `Headers` và `Body` có vai trò gì?**
+> <details>
+> <summary>Xem đáp án</summary>
+> Là vạch ngăn cách bắt buộc báo cho server hoặc trình duyệt biết đã hết phần <b>Headers</b> và bắt đầu tới phần <b>Body</b>. Nếu thiếu dòng trống này, bên nhận sẽ đọc sai cấu trúc gói tin và có thể trả về lỗi.
+> </details>
+>
+> **3. Header `Content-Type` có tác dụng gì trong Request và Response?**
+> <details>
+> <summary>Xem đáp án</summary>
+> Báo cho bên nhận biết định dạng của dữ liệu nằm trong phần <b>Body</b> (ví dụ: <code>application/x-www-form-urlencoded</code>, <code>application/json</code>, <code>text/html</code>) để xử lý hoặc hiển thị đúng cách.
+> </details>
+>
+> **4. (Góc nhìn Pentest) Trong một HTTP Request, thành phần nào có thể bị kẻ tấn công chỉnh sửa và giả mạo?**
+> <details>
+> <summary>Xem đáp án</summary>
+> <b>Tất cả mọi thứ</b> — từ <code>Method</code>, <code>Path</code>, tất cả các <code>Headers</code> (<code>Host</code>, <code>User-Agent</code>, <code>Cookie</code>, <code>Content-Type</code>...) cho đến phần <code>Body</code>. Nguyên tắc cốt lõi khi pentest là server không bao giờ được tin tưởng tuyệt đối bất kỳ dữ liệu nào từ phía Client gửi lên.
+> </details>
+
 ---
+
+## 3. HTTP Methods (Hành động của yêu cầu)
+
+HTTP Method nằm ở ngay từ đầu tiên của **Request Line**. Nó giống như **động từ**, nói cho Server biết bạn muốn làm gì với dữ liệu tại đường dẫn (`Path`) đó.
+
+Để dễ hiểu, hãy tưởng tượng bạn đang thao tác với **Hồ sơ cá nhân** của mình trên một trang web:
+
+| Method | Hành động | Dữ liệu gửi nằm ở đâu? | Ví dụ dễ hiểu |
+| :--- | :--- | :--- | :--- |
+| **`GET`** | **Xem** dữ liệu | Trên URL (Query String) | `GET /profile?id=5` (Xem hồ sơ người dùng số 5) |
+| **`POST`** | **Tạo mới** / Gửi dữ liệu | Trong Body (ẩn bên dưới) | `POST /register` (Đăng ký tạo tài khoản mới) |
+| **`PUT`** | **Sửa toàn bộ** (Ghi đè) | Trong Body | `PUT /users/5` (Cập nhật lại toàn bộ thông tin hồ sơ) |
+| **`PATCH`** | **Sửa một phần** | Trong Body | `PATCH /users/5` (Chỉ đổi mỗi số điện thoại, giữ nguyên tên/email) |
+| **`DELETE`** | **Xóa** dữ liệu | Thường trên URL | `DELETE /users/5` (Xóa tài khoản số 5) |
+
+### 💡 Lưu ý quan trọng cho người mới:
+* **Sự khác biệt khi bấm F5 (tải lại trang):** 
+  * Với `GET`, bạn bấm F5 bao nhiêu lần thì trang web cũng chỉ hiển thị lại nội dung đó (an toàn, không làm thay đổi dữ liệu).
+  * Với `POST`, nếu bạn bấm F5 lúc đang thanh toán, trình duyệt sẽ cảnh báo vì có thể gửi lại yêu cầu và làm bạn bị **trừ tiền 2 lần**.
+* **2 Method phụ hay gặp khi đi Pentest:**
+  * **`HEAD`:** Giống hệt `GET` nhưng Server chỉ trả về phần tiêu đề (**Headers**), không trả nội dung (**Body**). Dùng để kiểm tra nhanh xem file/trang có tồn tại không hoặc nặng bao nhiêu MB.
+  * **`OPTIONS`:** Hỏi thăm Server xem *"Đường dẫn này cho phép tôi dùng những Method nào?"* (Ví dụ Server trả lời: `Allow: GET, POST`).
+
 
 > [!IMPORTANT]
 > ### Câu hỏi tự kiểm tra
